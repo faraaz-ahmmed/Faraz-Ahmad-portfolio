@@ -6,10 +6,12 @@ import '../../../../core/constants/app_colors.dart';
 
 class FooterSection extends StatelessWidget {
   final VoidCallback onBackToTop;
+  final ValueChanged<String> onNavigate;
 
   const FooterSection({
     super.key,
     required this.onBackToTop,
+    required this.onNavigate,
   });
 
   static const String linkedIn =
@@ -18,15 +20,23 @@ class FooterSection extends StatelessWidget {
   static const String github =
       'https://github.com/faraaz-ahmmed';
 
+  static const List<String> navigationItems = [
+    'Home',
+    'About',
+    'Skills',
+    'Projects',
+    'Education',
+    'Experience',
+    'Contact',
+  ];
+
   Future<void> _openLink(
     BuildContext context,
     String url,
   ) async {
     final uri = Uri.tryParse(url);
 
-    if (uri == null || uri.scheme != 'https') {
-      return;
-    }
+    if (uri == null || uri.scheme != 'https') return;
 
     try {
       final launched = await launchUrl(
@@ -35,23 +45,21 @@ class FooterSection extends StatelessWidget {
       );
 
       if (!launched && context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not open the link.'),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        _showMessage(context, 'Could not open the link.');
       }
     } catch (_) {
       if (!context.mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Unable to open the link.'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      _showMessage(context, 'Unable to open the link.');
     }
+  }
+
+  void _showMessage(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   @override
@@ -67,7 +75,7 @@ class FooterSection extends StatelessWidget {
       ),
       padding: EdgeInsets.symmetric(
         horizontal: isMobile ? 20 : 60,
-        vertical: 30,
+        vertical: 35,
       ),
       decoration: const BoxDecoration(
         color: Color(0xFF0A1D3A),
@@ -85,7 +93,7 @@ class FooterSection extends StatelessWidget {
           else
             _buildDesktopLayout(context),
 
-          const SizedBox(height: 25),
+          const SizedBox(height: 28),
 
           const Divider(
             color: AppColors.border,
@@ -94,10 +102,10 @@ class FooterSection extends StatelessWidget {
 
           const SizedBox(height: 20),
 
-          Text(
+          const Text(
             '© 2026 Faraz Ahmad. All rights reserved.',
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
             ),
@@ -120,39 +128,68 @@ class FooterSection extends StatelessWidget {
 
   Widget _buildDesktopLayout(BuildContext context) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        _buildBrand(),
+        Flexible(child: _buildBrand()),
+
+        Flexible(
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 14,
+            runSpacing: 10,
+            children: navigationItems.map((item) {
+              return _NavigationLink(
+                title: item,
+                onTap: () => onNavigate(item),
+              );
+            }).toList(),
+          ),
+        ),
 
         Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             _SocialButton(
               icon: Icons.code_rounded,
               label: 'GitHub',
               onTap: () => _openLink(context, github),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             _SocialButton(
               icon: Icons.business_rounded,
               label: 'LinkedIn',
               onTap: () => _openLink(context, linkedIn),
             ),
-            const SizedBox(width: 20),
-            _BackToTopButton(
-              onTap: onBackToTop,
-            ),
           ],
         ),
+
+        _BackToTopButton(onTap: onBackToTop),
       ],
     );
   }
 
   Widget _buildMobileLayout(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        _buildBrand(),
+        _buildBrand(center: true),
 
-        const SizedBox(height: 24),
+        const SizedBox(height: 22),
+
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 16,
+          runSpacing: 12,
+          children: navigationItems.map((item) {
+            return _NavigationLink(
+              title: item,
+              onTap: () => onNavigate(item),
+            );
+          }).toList(),
+        ),
+
+        const SizedBox(height: 22),
 
         Wrap(
           alignment: WrapAlignment.center,
@@ -172,18 +209,17 @@ class FooterSection extends StatelessWidget {
           ],
         ),
 
-        const SizedBox(height: 18),
+        const SizedBox(height: 15),
 
-        _BackToTopButton(
-          onTap: onBackToTop,
-        ),
+        _BackToTopButton(onTap: onBackToTop),
       ],
     );
   }
 
-  Widget _buildBrand() {
+  Widget _buildBrand({bool center = false}) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment:
+          center ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       children: [
         const Text(
           'Faraz Ahmad',
@@ -193,9 +229,7 @@ class FooterSection extends StatelessWidget {
             fontWeight: FontWeight.bold,
           ),
         ),
-
         const SizedBox(height: 6),
-
         const Text(
           'Flutter Developer',
           style: TextStyle(
@@ -204,17 +238,47 @@ class FooterSection extends StatelessWidget {
             fontWeight: FontWeight.w500,
           ),
         ),
-
         const SizedBox(height: 8),
-
         const Text(
-          'Building modern and user-friendly mobile applications.',
+          'Building modern and user-friendly applications.',
+          textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColors.textSecondary,
             fontSize: 12,
           ),
         ),
       ],
+    );
+  }
+}
+
+class _NavigationLink extends StatelessWidget {
+  final String title;
+  final VoidCallback onTap;
+
+  const _NavigationLink({
+    required this.title,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: onTap,
+      style: TextButton.styleFrom(
+        foregroundColor: AppColors.textSecondary,
+        padding: const EdgeInsets.symmetric(
+          horizontal: 5,
+          vertical: 8,
+        ),
+      ),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
     );
   }
 }
@@ -238,11 +302,9 @@ class _SocialButton extends StatelessWidget {
       label: Text(label),
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.cyan,
-        side: const BorderSide(
-          color: AppColors.border,
-        ),
+        side: const BorderSide(color: AppColors.border),
         padding: const EdgeInsets.symmetric(
-          horizontal: 16,
+          horizontal: 14,
           vertical: 12,
         ),
         shape: RoundedRectangleBorder(

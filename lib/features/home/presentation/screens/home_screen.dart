@@ -1,7 +1,10 @@
 
 import 'package:flutter/material.dart';
 
+import '../../../../core/constants/app_colors.dart';
+
 import '../sections/about_section.dart';
+import '../sections/skills_section.dart';
 import '../sections/projects_section.dart';
 import '../sections/education_section.dart';
 import '../sections/experience_section.dart';
@@ -21,38 +24,61 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final GlobalKey _homeKey = GlobalKey();
   final GlobalKey _aboutKey = GlobalKey();
+  final GlobalKey _skillsKey = GlobalKey();
   final GlobalKey _projectsKey = GlobalKey();
   final GlobalKey _educationKey = GlobalKey();
   final GlobalKey _experienceKey = GlobalKey();
   final GlobalKey _contactKey = GlobalKey();
 
-  Future<void> _scrollToSection(String section) async {
-    final Map<String, GlobalKey> sectionKeys = {
-      'Home': _homeKey,
-      'About': _aboutKey,
-      'Skills': _aboutKey,
-      'Projects': _projectsKey,
-      'Education': _educationKey,
-      'Experience': _experienceKey,
-      'Contact': _contactKey,
-    };
+  void _scrollToSection(String section) {
+    GlobalKey? targetKey;
 
-    final key = sectionKeys[section];
-    final targetContext = key?.currentContext;
+    switch (section) {
+      case 'Home':
+        targetKey = _homeKey;
+        break;
 
-    if (targetContext == null) return;
+      case 'About':
+        targetKey = _aboutKey;
+        break;
 
-    await Scrollable.ensureVisible(
-      targetContext,
-      duration: const Duration(milliseconds: 700),
-      curve: Curves.easeInOut,
-      alignment: 0,
-    );
+      case 'Skills':
+        targetKey = _skillsKey;
+        break;
+
+      case 'Projects':
+        targetKey = _projectsKey;
+        break;
+
+      case 'Education':
+        targetKey = _educationKey;
+        break;
+
+      case 'Experience':
+        targetKey = _experienceKey;
+        break;
+
+      case 'Contact':
+        targetKey = _contactKey;
+        break;
+    }
+
+    final targetContext = targetKey?.currentContext;
+
+    if (targetContext != null) {
+      Scrollable.ensureVisible(
+        targetContext,
+        duration: const Duration(milliseconds: 700),
+        curve: Curves.easeInOut,
+        alignment: 0.0,
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -63,7 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Header
+                  // Header Section
                   HomeHeader(
                     isMobile: isMobile,
                     onNavigate: _scrollToSection,
@@ -72,60 +98,76 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 40),
 
                   // Hero Section
-                  HeroSection(
+                  KeyedSubtree(
                     key: _homeKey,
-                    isMobile: isMobile,
-                    onViewProjects: () {
-                      _scrollToSection('Projects');
-                    },
-                    onContactMe: () {
-                      _scrollToSection('Contact');
-                    },
+                    child: HeroSection(
+                      isMobile: isMobile,
+                      onContactMe: () {
+                        _scrollToSection('Contact');
+                      },
+                      onViewProjects: () {
+                        _scrollToSection('Projects');
+                      },
+                    ),
                   ),
 
                   const SizedBox(height: 60),
 
                   // About Section
-                  AboutSection(
+                  KeyedSubtree(
                     key: _aboutKey,
+                    child: const AboutSection(),
+                  ),
+
+                  const SizedBox(height: 60),
+
+                  // Skills Section
+                  KeyedSubtree(
+                    key: _skillsKey,
+                    child: const SkillsSection(),
                   ),
 
                   const SizedBox(height: 60),
 
                   // Projects Section
-                  ProjectsSection(
+                  KeyedSubtree(
                     key: _projectsKey,
+                    child: const ProjectsSection(),
                   ),
 
                   const SizedBox(height: 60),
 
                   // Education Section
-                  EducationSection(
+                  KeyedSubtree(
                     key: _educationKey,
+                    child: const EducationSection(),
                   ),
 
                   const SizedBox(height: 60),
 
                   // Experience Section
-                  ExperienceSection(
+                  KeyedSubtree(
                     key: _experienceKey,
+                    child: const ExperienceSection(),
                   ),
 
                   const SizedBox(height: 60),
 
                   // Contact Section
-                  ContactSection(
+                  KeyedSubtree(
                     key: _contactKey,
+                    child: const ContactSection(),
                   ),
-
-                  const SizedBox(height: 40),
 
                   // Footer Section
                   FooterSection(
                     onBackToTop: () {
                       _scrollToSection('Home');
                     },
+                    onNavigate: _scrollToSection,
                   ),
+
+                  const SizedBox(height: 30),
                 ],
               ),
             );
