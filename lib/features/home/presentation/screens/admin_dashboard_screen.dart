@@ -26,7 +26,6 @@ class AdminDashboardScreen extends StatefulWidget {
 class _AdminDashboardScreenState
     extends State<AdminDashboardScreen> {
   DashboardSection _selectedSection = DashboardSection.overview;
-
   bool _isCheckingAuth = true;
 
   final List<_DashboardMenuItem> _menuItems = [
@@ -107,27 +106,19 @@ class _AdminDashboardScreenState
           backgroundColor: AppColors.surface,
           title: const Text(
             'Logout',
-            style: TextStyle(
-              color: AppColors.textPrimary,
-            ),
+            style: TextStyle(color: AppColors.textPrimary),
           ),
           content: const Text(
             'Are you sure you want to logout?',
-            style: TextStyle(
-              color: AppColors.textSecondary,
-            ),
+            style: TextStyle(color: AppColors.textSecondary),
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext, false);
-              },
+              onPressed: () => Navigator.pop(dialogContext, false),
               child: const Text('Cancel'),
             ),
             ElevatedButton(
-              onPressed: () {
-                Navigator.pop(dialogContext, true);
-              },
+              onPressed: () => Navigator.pop(dialogContext, true),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.danger,
               ),
@@ -170,9 +161,7 @@ class _AdminDashboardScreenState
 
   String get _selectedTitle {
     return _menuItems
-        .firstWhere(
-          (item) => item.section == _selectedSection,
-        )
+        .firstWhere((item) => item.section == _selectedSection)
         .title;
   }
 
@@ -195,7 +184,6 @@ class _AdminDashboardScreenState
 
         return Scaffold(
           backgroundColor: AppColors.background,
-
           appBar: AppBar(
             backgroundColor: AppColors.surface,
             elevation: 0,
@@ -221,18 +209,14 @@ class _AdminDashboardScreenState
               const SizedBox(width: 12),
             ],
           ),
-
           drawer: isDesktop
               ? null
               : Drawer(
                   backgroundColor: AppColors.surface,
                   child: SafeArea(
-                    child: _buildSidebar(
-                      closeDrawer: true,
-                    ),
+                    child: _buildSidebar(closeDrawer: true),
                   ),
                 ),
-
           body: Row(
             children: [
               if (isDesktop)
@@ -240,10 +224,7 @@ class _AdminDashboardScreenState
                   width: 250,
                   child: _buildSidebar(),
                 ),
-
-              Expanded(
-                child: _buildMainContent(),
-              ),
+              Expanded(child: _buildMainContent()),
             ],
           ),
         );
@@ -251,14 +232,10 @@ class _AdminDashboardScreenState
     );
   }
 
-  Widget _buildSidebar({
-    bool closeDrawer = false,
-  }) {
+  Widget _buildSidebar({bool closeDrawer = false}) {
     return Column(
       children: [
         const SizedBox(height: 24),
-
-        // Sidebar Logo
         Container(
           width: 58,
           height: 58,
@@ -276,9 +253,7 @@ class _AdminDashboardScreenState
             ),
           ),
         ),
-
         const SizedBox(height: 12),
-
         const Text(
           'Faraz Portfolio',
           style: TextStyle(
@@ -287,9 +262,7 @@ class _AdminDashboardScreenState
             fontWeight: FontWeight.bold,
           ),
         ),
-
         const SizedBox(height: 4),
-
         const Text(
           'ADMIN PANEL',
           style: TextStyle(
@@ -298,26 +271,19 @@ class _AdminDashboardScreenState
             letterSpacing: 2,
           ),
         ),
-
         const SizedBox(height: 28),
-
         const Divider(
           color: AppColors.border,
           indent: 20,
           endIndent: 20,
         ),
-
         const SizedBox(height: 12),
-
         Expanded(
           child: ListView.builder(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 12,
-            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             itemCount: _menuItems.length,
             itemBuilder: (context, index) {
               final item = _menuItems[index];
-
               final isSelected =
                   _selectedSection == item.section;
 
@@ -358,13 +324,11 @@ class _AdminDashboardScreenState
             },
           ),
         ),
-
         const Divider(
           color: AppColors.border,
           indent: 20,
           endIndent: 20,
         ),
-
         Padding(
           padding: const EdgeInsets.all(12),
           child: ListTile(
@@ -375,16 +339,13 @@ class _AdminDashboardScreenState
             ),
             title: const Text(
               'Logout',
-              style: TextStyle(
-                color: AppColors.danger,
-              ),
+              style: TextStyle(color: AppColors.danger),
             ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
           ),
         ),
-
         const SizedBox(height: 12),
       ],
     );
@@ -395,9 +356,7 @@ class _AdminDashboardScreenState
       padding: const EdgeInsets.all(24),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: 1100,
-          ),
+          constraints: const BoxConstraints(maxWidth: 1100),
           child: _buildSelectedContent(),
         ),
       ),
@@ -450,9 +409,7 @@ class _AdminDashboardScreenState
             fontWeight: FontWeight.bold,
           ),
         ),
-
         const SizedBox(height: 10),
-
         const Text(
           'Manage your personal portfolio from one place.',
           style: TextStyle(
@@ -460,9 +417,7 @@ class _AdminDashboardScreenState
             fontSize: 15,
           ),
         ),
-
         const SizedBox(height: 30),
-
         LayoutBuilder(
           builder: (context, constraints) {
             final columns = constraints.maxWidth >= 750
@@ -519,18 +474,14 @@ class _AdminDashboardScreenState
             );
           },
         ),
-
         const SizedBox(height: 30),
-
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(22),
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: AppColors.border,
-            ),
+            border: Border.all(color: AppColors.border),
           ),
           child: const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -571,18 +522,12 @@ class _AdminDashboardScreenState
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: AppColors.border,
-          ),
+          border: Border.all(color: AppColors.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              icon,
-              color: AppColors.cyan,
-              size: 30,
-            ),
+            Icon(icon, color: AppColors.cyan, size: 30),
             const SizedBox(height: 18),
             Text(
               title,
@@ -613,17 +558,11 @@ class _AdminDashboardScreenState
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.border,
-        ),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
-          Icon(
-            item.icon,
-            color: AppColors.cyan,
-            size: 48,
-          ),
+          Icon(item.icon, color: AppColors.cyan, size: 48),
           const SizedBox(height: 16),
           Text(
             '${item.title} Management',

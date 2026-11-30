@@ -15,13 +15,11 @@ class AdminLoginScreen extends StatefulWidget {
 
 class _AdminLoginScreenState extends State<AdminLoginScreen> {
   final _formKey = GlobalKey<FormState>();
-
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
   bool _isPasswordVisible = false;
   bool _isLoading = false;
-
   String? _errorMessage;
 
   @override
@@ -61,11 +59,12 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
       setState(() {
         _errorMessage = _getAuthError(e.code);
       });
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
 
       setState(() {
-        _errorMessage = 'Something went wrong. Please try again.';
+        _errorMessage =
+            'Something went wrong. Please try again.';
       });
     } finally {
       if (mounted) {
@@ -202,7 +201,6 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                           crossAxisAlignment:
                               CrossAxisAlignment.stretch,
                           children: [
-                            // Logo
                             Center(
                               child: Container(
                                 width: 76,
@@ -224,9 +222,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                                 ),
                               ),
                             ),
-
                             const SizedBox(height: 24),
-
                             const Text(
                               'Admin Login',
                               textAlign: TextAlign.center,
@@ -236,9 +232,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-
                             const SizedBox(height: 8),
-
                             const Text(
                               'Sign in to manage your portfolio',
                               textAlign: TextAlign.center,
@@ -247,16 +241,12 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                                 fontSize: 14,
                               ),
                             ),
-
                             const SizedBox(height: 32),
-
-                            // Email
                             TextFormField(
                               controller: _emailController,
                               keyboardType:
                                   TextInputType.emailAddress,
-                              textInputAction:
-                                  TextInputAction.next,
+                              textInputAction: TextInputAction.next,
                               autofillHints: const [
                                 AutofillHints.username,
                                 AutofillHints.email,
@@ -284,15 +274,11 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                                 return null;
                               },
                             ),
-
                             const SizedBox(height: 20),
-
-                            // Password
                             TextFormField(
                               controller: _passwordController,
                               obscureText: !_isPasswordVisible,
-                              textInputAction:
-                                  TextInputAction.done,
+                              textInputAction: TextInputAction.done,
                               autofillHints: const [
                                 AutofillHints.password,
                               ],
@@ -328,8 +314,6 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                                 return null;
                               },
                             ),
-
-                            // Error message
                             if (_errorMessage != null) ...[
                               const SizedBox(height: 16),
                               Container(
@@ -365,10 +349,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                                 ),
                               ),
                             ],
-
                             const SizedBox(height: 28),
-
-                            // Login Button
                             SizedBox(
                               height: 52,
                               child: ElevatedButton(
@@ -418,9 +399,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                                       ),
                               ),
                             ),
-
                             const SizedBox(height: 24),
-
                             const Text(
                               'Authorized Admin Access Only',
                               textAlign: TextAlign.center,
