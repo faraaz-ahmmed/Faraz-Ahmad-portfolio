@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_colors.dart';
@@ -93,6 +94,11 @@ class FooterSection extends StatelessWidget {
           else
             _buildDesktopLayout(context),
 
+          const SizedBox(height: 22),
+
+          // Admin Login Link
+          _buildAdminLoginLink(context),
+
           const SizedBox(height: 28),
 
           const Divider(
@@ -122,6 +128,26 @@ class FooterSection extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildAdminLoginLink(BuildContext context) {
+    return TextButton.icon(
+      onPressed: () {
+        context.go('/admin/login');
+      },
+      icon: const Icon(
+        Icons.admin_panel_settings_outlined,
+        size: 17,
+      ),
+      label: const Text('Admin Login'),
+      style: TextButton.styleFrom(
+        foregroundColor: AppColors.cyan,
+        padding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 10,
+        ),
       ),
     );
   }
