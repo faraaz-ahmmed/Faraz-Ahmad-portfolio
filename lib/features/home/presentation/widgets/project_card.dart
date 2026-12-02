@@ -30,7 +30,9 @@ class _ProjectCardState extends State<ProjectCard> {
   Future<void> _openGithub() async {
     final uri = Uri.tryParse(widget.githubUrl);
 
-    if (uri == null || !uri.hasAuthority) {
+    if (uri == null ||
+        (uri.scheme != 'https' && uri.scheme != 'http') ||
+        uri.host.isEmpty) {
       return;
     }
 
@@ -41,21 +43,76 @@ class _ProjectCardState extends State<ProjectCard> {
       );
 
       if (!launched && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not open GitHub repository.'),
-          ),
-        );
+        _showError();
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Unable to open GitHub repository.'),
-          ),
-        );
+        _showError();
       }
     }
+  }
+
+  void _showError() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Could not open GitHub repository.'),
+      ),
+    );
+  }
+
+  Widget _imageFallback() {
+    return Container(
+      color: AppColors.background,
+      width: double.infinity,
+      child: const Center(
+        child: Icon(
+          Icons.image_not_supported_outlined,
+          size: 40,
+          color: AppColors.cyan,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProjectImage() {
+    final uri = Uri.tryParse(widget.image);
+
+    final isNetworkImage = uri != null &&
+        (uri.scheme == 'https' || uri.scheme == 'http') &&
+        uri.host.isNotEmpty;
+
+    if (widget.image.isEmpty) {
+      return _imageFallback();
+    }
+
+    if (isNetworkImage) {
+      return Image.network(
+        widget.image,
+        width: double.infinity,
+        fit: BoxFit.cover,
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+
+          return Container(
+            color: AppColors.background,
+            child: const Center(
+              child: CircularProgressIndicator(
+                color: AppColors.cyan,
+                strokeWidth: 2,
+              ),
+            ),
+          );
+        },
+        errorBuilder: (_, __, ___) => _imageFallback(),
+      );
+    }
+
+    return Image.asset(
+      widget.image,
+      width: double.infinity,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => _imageFallback(),
+    );
   }
 
   @override
@@ -115,7 +172,6 @@ class _ProjectCardState extends State<ProjectCard> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Project Image
                 Expanded(
                   flex: 5,
                   child: SizedBox(
@@ -123,27 +179,11 @@ class _ProjectCardState extends State<ProjectCard> {
                     child: AnimatedScale(
                       scale: isHovered ? 1.06 : 1.0,
                       duration: const Duration(milliseconds: 350),
-                      child: Image.asset(
-                        widget.image,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) {
-                          return Container(
-                            color: AppColors.background,
-                            child: const Center(
-                              child: Icon(
-                                Icons.image_not_supported_outlined,
-                                size: 40,
-                                color: AppColors.cyan,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
+                      child: _buildProjectImage(),
                     ),
                   ),
                 ),
 
-                // Project Details
                 Expanded(
                   flex: 6,
                   child: Padding(
@@ -175,7 +215,6 @@ class _ProjectCardState extends State<ProjectCard> {
                         ),
                         const SizedBox(height: 10),
 
-                        // Technology Tags
                         Wrap(
                           spacing: 5,
                           runSpacing: 5,
@@ -204,7 +243,6 @@ class _ProjectCardState extends State<ProjectCard> {
 
                         const Spacer(),
 
-                        // GitHub Button
                         SizedBox(
                           width: double.infinity,
                           height: 36,

@@ -2,12 +2,14 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/services/firestore_service.dart';
 import '../widgets/project_card.dart';
 
 class ProjectsSection extends StatelessWidget {
   const ProjectsSection({super.key});
 
-  static const List<Map<String, dynamic>> projects = [
+  // Existing projects are kept until they are migrated to Firestore.
+  static const List<Map<String, dynamic>> _defaultProjects = [
     {
       'title': 'PSMS Management App',
       'description':
@@ -46,6 +48,87 @@ class ProjectsSection extends StatelessWidget {
     },
   ];
 
+  List<Map<String, dynamic>> _combineProjects(
+    List<Map<String, dynamic>> firestoreProjects,
+  ) {
+    final Map<String, Map<String, dynamic>> combined = {};
+
+    for (final project in _defaultProjects) {
+      final title = (project['title'] ?? '').toString();
+      if (title.isNotEmpty) {
+        combined[title.toLowerCase()] = project;
+      }
+    }
+
+    for (final project in firestoreProjects) {
+      if (project['isActive'] == false) continue;
+
+      final title = (project['title'] ?? '').toString().trim();
+      if (title.isEmpty) continue;
+
+      final imageUrl =
+          (project['imageUrl'] ?? project['image'] ?? '').toString();
+
+      combined[title.toLowerCase()] = {
+        ...project,
+        'title': title,
+        'image': imageUrl,
+      };
+    }
+
+    return combined.values.toList();
+  }
+
+  Widget _buildProjectsGrid(
+    BuildContext context,
+    List<Map<String, dynamic>> projects,
+  ) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+
+        final columns = width >= 1000
+            ? 3
+            : width >= 650
+                ? 2
+                : 1;
+
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: projects.length,
+          gridDelegate:
+              SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            crossAxisSpacing: 25,
+            mainAxisSpacing: 25,
+            mainAxisExtent: 430,
+          ),
+          itemBuilder: (context, index) {
+            final project = projects[index];
+
+            final technologies = project['technologies'] is List
+                ? List<String>.from(
+                    (project['technologies'] as List).map(
+                      (item) => item.toString(),
+                    ),
+                  )
+                : <String>[];
+
+            return ProjectCard(
+              title: (project['title'] ?? '').toString(),
+              description:
+                  (project['description'] ?? '').toString(),
+              image: (project['image'] ?? '').toString(),
+              githubUrl: (project['githubUrl'] ?? '').toString(),
+              technologies: technologies,
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -77,41 +160,47 @@ class ProjectsSection extends StatelessWidget {
           ),
           const SizedBox(height: 45),
 
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final width = constraints.maxWidth;
+          StreamBuilder<List<Map<String, dynamic>>>(
+            stream: FirestoreService.instance.watchCollection(
+              collection: 'projects',
+            ),
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return const Text(
+                  'Unable to load projects. Please try again later.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                  ),
+                );
+              }
 
-              final columns = width >= 1000
-                  ? 3
-                  : width >= 650
-                      ? 2
-                      : 1;
+              if (snapshot.connectionState ==
+                      ConnectionState.waiting &&
+                  !snapshot.hasData) {
+                return const Padding(
+                  padding: EdgeInsets.all(30),
+                  child: CircularProgressIndicator(
+                    color: AppColors.cyan,
+                  ),
+                );
+              }
 
-              return GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: projects.length,
-                gridDelegate:
-                    SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: columns,
-                  crossAxisSpacing: 25,
-                  mainAxisSpacing: 25,
-                  mainAxisExtent: 430,
-                ),
-                itemBuilder: (context, index) {
-                  final project = projects[index];
+              final firestoreProjects =
+                  snapshot.data ?? <Map<String, dynamic>>[];
 
-                  return ProjectCard(
-                    title: project['title'] as String,
-                    description: project['description'] as String,
-                    image: project['image'] as String,
-                    githubUrl: project['githubUrl'] as String,
-                    technologies: List<String>.from(
-                      project['technologies'] as List,
-                    ),
-                  );
-                },
-              );
+              final projects = _combineProjects(firestoreProjects);
+
+              if (projects.isEmpty) {
+                return const Text(
+                  'No projects available yet.',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                  ),
+                );
+              }
+
+              return _buildProjectsGrid(context, projects);
             },
           ),
         ],
