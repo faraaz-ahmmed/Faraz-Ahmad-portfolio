@@ -1,7 +1,6 @@
 
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/firestore_service.dart';
 import '../../../home/presentation/widgets/cloudinary_image_picker.dart';
 
@@ -26,6 +25,8 @@ class _ProfileManagementScreenState
 
   bool _isLoading = true;
   bool _isSaving = false;
+  bool _profileExists = false;
+  bool _loadFailed = false;
 
   @override
   void initState() {
@@ -44,319 +45,294 @@ class _ProfileManagementScreenState
 
   Future<void> _loadProfile() async {
     try {
-      final profile = await FirestoreService.instance.getDocument(
+      final data = await FirestoreService.instance.getDocument(
         collection: 'profile',
         documentId: 'main',
       );
 
       if (!mounted) return;
 
-      if (profile != null) {
-        _nameController.text = profile['name']?.toString() ?? '';
-        _titleController.text = profile['title']?.toString() ?? '';
-        _emailController.text = profile['email']?.toString() ?? '';
-        _aboutController.text = profile['about']?.toString() ?? '';
-        _imageUrl = profile['imageUrl']?.toString();
+      if (data != null) {
+        _profileExists = true;
+
+        _nameController.text = data['name']?.toString() ?? '';
+        _titleController.text = data['title']?.toString() ?? '';
+        _emailController.text = data['email']?.toString() ?? '';
+        _aboutController.text = data['about']?.toString() ?? '';
+        _imageUrl = data['imageUrl']?.toString();
       }
     } catch (e) {
+      _loadFailed = true;
+
       if (mounted) {
-        _showMessage('Failed to load profile: $e');
+        _showMessage(
+          'Unable to load profile: $e',
+          isError: true,
+        );
       }
     } finally {
       if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
+        setState(() => _isLoading = false);
       }
     }
   }
 
   Future<void> _saveProfile() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_loadFailed || _isLoading || _isSaving) return;
 
-    setState(() {
-      _isSaving = true;
-    });
+    setState(() => _isSaving = true);
+
+    final profileData = {
+      'name': _nameController.text.trim(),
+      'title': _titleController.text.trim(),
+      'email': _emailController.text.trim(),
+      'about': _aboutController.text.trim(),
+      'imageUrl': _imageUrl ?? '',
+    };
 
     try {
-      await FirestoreService.instance.setDocument(
-        collection: 'profile',
-        documentId: 'main',
-        data: {
-          'name': _nameController.text.trim(),
-          'title': _titleController.text.trim(),
-          'email': _emailController.text.trim(),
-          'about': _aboutController.text.trim(),
-          'imageUrl': _imageUrl ?? '',
-        },
-      );
+      if (_profileExists) {
+        await FirestoreService.instance.updateData(
+          collection: 'profile',
+          documentId: 'main',
+          data: profileData,
+        );
+      } else {
+        await FirestoreService.instance.setDocument(
+          collection: 'profile',
+          documentId: 'main',
+          data: profileData,
+        );
+
+        _profileExists = true;
+      }
 
       if (!mounted) return;
 
-      _showMessage('Profile saved successfully!');
+      _showMessage('Profile updated successfully!');
     } catch (e) {
-      if (mounted) {
-        _showMessage('Failed to save profile: $e');
-      }
+      if (!mounted) return;
+
+      _showMessage(
+        'Failed to save profile: $e',
+        isError: true,
+      );
     } finally {
       if (mounted) {
-        setState(() {
-          _isSaving = false;
-        });
+        setState(() => _isSaving = false);
       }
     }
   }
 
-  void _showMessage(String message) {
+  void _showMessage(
+    String message, {
+    bool isError = false,
+  }) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: AppColors.surface,
-        behavior: SnackBarBehavior.floating,
+        backgroundColor:
+            isError ? Colors.redAccent : Colors.green,
       ),
     );
   }
 
-  Widget _buildTextField({
+  Widget _buildField({
     required String label,
     required TextEditingController controller,
-    required IconData icon,
     int maxLines = 1,
+    String? hint,
     TextInputType keyboardType = TextInputType.text,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w600,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+            ),
           ),
-        ),
-        const SizedBox(height: 10),
-        TextFormField(
-          controller: controller,
-          maxLines: maxLines,
-          keyboardType: keyboardType,
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-          ),
-          validator: (value) {
-            if (value == null || value.trim().isEmpty) {
-              return '$label is required';
-            }
-            return null;
-          },
-          decoration: InputDecoration(
-            prefixIcon: Icon(
-              icon,
-              color: AppColors.cyan,
-            ),
-            filled: true,
-            fillColor: AppColors.background,
-            hintText: 'Enter $label',
-            hintStyle: const TextStyle(
-              color: AppColors.textSecondary,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: AppColors.border,
+          const SizedBox(height: 9),
+          TextFormField(
+            controller: controller,
+            maxLines: maxLines,
+            keyboardType: keyboardType,
+            style: const TextStyle(color: Colors.white),
+            decoration: InputDecoration(
+              hintText: hint ?? 'Enter $label',
+              hintStyle: const TextStyle(color: Colors.white38),
+              filled: true,
+              fillColor: const Color(0xFF17243A),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide.none,
               ),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: AppColors.border,
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(
+                  color: Colors.white12,
+                ),
               ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: AppColors.cyan,
-                width: 1.5,
-              ),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: AppColors.danger,
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: const BorderSide(
+                  color: Color(0xFF00D9FF),
+                ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const Center(
-        child: CircularProgressIndicator(
-          color: AppColors.cyan,
-        ),
-      );
-    }
-
-    return SingleChildScrollView(
+    return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(24),
-      child: Form(
-        key: _formKey,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Profile Management',
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-
-            const SizedBox(height: 8),
-
-            const Text(
-              'Create or update your portfolio profile.',
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 14,
-              ),
-            ),
-
-            const SizedBox(height: 28),
-
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppColors.border,
+      decoration: BoxDecoration(
+        color: const Color(0xFF101C30),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.white10),
+      ),
+      child: _isLoading
+          ? const Center(
+              child: Padding(
+                padding: EdgeInsets.all(40),
+                child: CircularProgressIndicator(
+                  color: Color(0xFF00D9FF),
                 ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Profile Image',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-                  const SizedBox(height: 18),
-
-                  CloudinaryImagePicker(
-                    initialImageUrl: _imageUrl,
-                    onImageUploaded: (url) {
-                      setState(() {
-                        _imageUrl = url;
-                      });
-                    },
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppColors.border,
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Personal Information',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  _buildTextField(
-                    label: 'Full Name',
-                    controller: _nameController,
-                    icon: Icons.person_outline,
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  _buildTextField(
-                    label: 'Professional Title',
-                    controller: _titleController,
-                    icon: Icons.work_outline,
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  _buildTextField(
-                    label: 'Email Address',
-                    controller: _emailController,
-                    icon: Icons.email_outlined,
-                    keyboardType: TextInputType.emailAddress,
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  _buildTextField(
-                    label: 'About Me',
-                    controller: _aboutController,
-                    icon: Icons.description_outlined,
-                    maxLines: 5,
-                  ),
-
-                  const SizedBox(height: 28),
-
-                  SizedBox(
-                    width: double.infinity,
-                    height: 52,
-                    child: ElevatedButton.icon(
-                      onPressed: _isSaving ? null : _saveProfile,
-                      icon: _isSaving
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Icon(Icons.save_outlined),
-                      label: Text(
-                        _isSaving ? 'Saving...' : 'Save Profile',
+            )
+          : _loadFailed
+              ? Center(
+                  child: Column(
+                    children: [
+                      const Text(
+                        'Profile could not be loaded.',
+                        style: TextStyle(color: Colors.white),
                       ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                      const SizedBox(height: 12),
+                      ElevatedButton(
+                        onPressed: () {
+                          setState(() {
+                            _isLoading = true;
+                            _loadFailed = false;
+                          });
+                          _loadProfile();
+                        },
+                        child: const Text('Try Again'),
+                      ),
+                    ],
+                  ),
+                )
+              : Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Profile Management',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 23,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                    ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Edit only the information you want to change.',
+                        style: TextStyle(color: Colors.white60),
+                      ),
+                      const SizedBox(height: 28),
+
+                      const Text(
+                        'Profile Image',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+
+                      CloudinaryImagePicker(
+                        initialImageUrl: _imageUrl,
+                        onImageUploaded: (url) {
+                          setState(() {
+                            _imageUrl = url;
+                          });
+                        },
+                      ),
+
+                      const SizedBox(height: 28),
+
+                      _buildField(
+                        label: 'Full Name',
+                        controller: _nameController,
+                        hint: 'Faraz Ahmad',
+                      ),
+
+                      _buildField(
+                        label: 'Professional Title',
+                        controller: _titleController,
+                        hint: 'Flutter Developer',
+                      ),
+
+                      _buildField(
+                        label: 'Email Address',
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        hint: 'your@email.com',
+                      ),
+
+                      _buildField(
+                        label: 'About Me',
+                        controller: _aboutController,
+                        maxLines: 5,
+                        hint: 'Write something about yourself...',
+                      ),
+
+                      const SizedBox(height: 10),
+
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: ElevatedButton.icon(
+                          onPressed: _isSaving ? null : _saveProfile,
+                          icon: _isSaving
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Icon(Icons.save_outlined),
+                          label: Text(
+                            _isSaving
+                                ? 'Saving...'
+                                : 'Save Changes',
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor:
+                                const Color(0xFF00BFEA),
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+                ),
     );
   }
 }

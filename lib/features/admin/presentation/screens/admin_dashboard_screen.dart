@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/auth_service.dart';
+import 'profile_management_screen.dart';
+import 'projects_management_screen.dart';
 
 enum DashboardSection {
   overview,
@@ -27,6 +29,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   DashboardSection _selectedSection = DashboardSection.overview;
 
   bool _isVerifying = true;
+  bool _isLoggingOut = false;
 
   @override
   void initState() {
@@ -44,14 +47,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         context.go('/admin/login');
         return;
       }
-    } catch (_) {
+
+      setState(() {
+        _isVerifying = false;
+      });
+    } catch (e) {
       if (!mounted) return;
       context.go('/admin/login');
-      return;
-    }
-
-    if (mounted) {
-      setState(() => _isVerifying = false);
     }
   }
 
@@ -75,10 +77,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               child: const Text('Cancel'),
             ),
             ElevatedButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.danger,
+                foregroundColor: Colors.white,
               ),
+              onPressed: () => Navigator.pop(dialogContext, true),
               child: const Text('Logout'),
             ),
           ],
@@ -88,30 +91,535 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
     if (shouldLogout != true || !mounted) return;
 
-    await AuthService.instance.logout();
+    setState(() {
+      _isLoggingOut = true;
+    });
 
-    if (!mounted) return;
+    try {
+      await AuthService.instance.logout();
 
-    context.go('/admin/login');
+      if (!mounted) return;
+
+      context.go('/admin/login');
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _isLoggingOut = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Logout failed: $e'),
+          backgroundColor: AppColors.danger,
+        ),
+      );
+    }
   }
 
   String get _sectionTitle {
     switch (_selectedSection) {
       case DashboardSection.overview:
-        return 'Overview';
+        return 'Dashboard Overview';
       case DashboardSection.profile:
-        return 'Manage Profile';
+        return 'Profile Management';
       case DashboardSection.projects:
-        return 'Manage Projects';
+        return 'Projects Management';
       case DashboardSection.skills:
-        return 'Manage Skills';
+        return 'Skills Management';
       case DashboardSection.education:
-        return 'Manage Education';
+        return 'Education Management';
       case DashboardSection.experience:
-        return 'Manage Experience';
+        return 'Experience Management';
       case DashboardSection.settings:
         return 'Settings';
     }
+  }
+
+  IconData _sectionIcon(DashboardSection section) {
+    switch (section) {
+      case DashboardSection.overview:
+        return Icons.dashboard_outlined;
+      case DashboardSection.profile:
+        return Icons.person_outline;
+      case DashboardSection.projects:
+        return Icons.work_outline;
+      case DashboardSection.skills:
+        return Icons.code;
+      case DashboardSection.education:
+        return Icons.school_outlined;
+      case DashboardSection.experience:
+        return Icons.business_center_outlined;
+      case DashboardSection.settings:
+        return Icons.settings_outlined;
+    }
+  }
+
+  String _sectionLabel(DashboardSection section) {
+    switch (section) {
+      case DashboardSection.overview:
+        return 'Overview';
+      case DashboardSection.profile:
+        return 'Profile';
+      case DashboardSection.projects:
+        return 'Projects';
+      case DashboardSection.skills:
+        return 'Skills';
+      case DashboardSection.education:
+        return 'Education';
+      case DashboardSection.experience:
+        return 'Experience';
+      case DashboardSection.settings:
+        return 'Settings';
+    }
+  }
+
+  void _selectSection(DashboardSection section) {
+    setState(() {
+      _selectedSection = section;
+    });
+
+    if (Scaffold.maybeOf(context)?.isDrawerOpen ?? false) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  Widget _buildSidebar() {
+    return Container(
+      width: 250,
+      color: AppColors.surface,
+      child: Column(
+        children: [
+          const SizedBox(height: 28),
+
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 22),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.cyan.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.cyan.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  alignment: Alignment.center,
+                  child: const Text(
+                    'FA.',
+                    style: TextStyle(
+                      color: AppColors.cyan,
+                      fontSize: 19,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Faraz Ahmad',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(height: 3),
+                      Text(
+                        'Admin Panel',
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 35),
+
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 22),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'MAIN MENU',
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.3,
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              children: DashboardSection.values.map((section) {
+                return _buildMenuItem(section);
+              }).toList(),
+            ),
+          ),
+
+          const Divider(
+            color: AppColors.border,
+            height: 1,
+          ),
+
+          Padding(
+            padding: const EdgeInsets.all(14),
+            child: ListTile(
+              onTap: _isLoggingOut ? null : _logout,
+              leading: const Icon(
+                Icons.logout,
+                color: AppColors.danger,
+              ),
+              title: const Text(
+                'Logout',
+                style: TextStyle(
+                  color: AppColors.danger,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMenuItem(DashboardSection section) {
+    final isSelected = _selectedSection == section;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: ListTile(
+        onTap: () => _selectSection(section),
+        selected: isSelected,
+        selectedTileColor: AppColors.cyan.withValues(alpha: 0.12),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+        leading: Icon(
+          _sectionIcon(section),
+          color: isSelected
+              ? AppColors.cyan
+              : AppColors.textSecondary,
+          size: 21,
+        ),
+        title: Text(
+          _sectionLabel(section),
+          style: TextStyle(
+            color: isSelected
+                ? AppColors.cyan
+                : AppColors.textSecondary,
+            fontSize: 14,
+            fontWeight:
+                isSelected ? FontWeight.w600 : FontWeight.normal,
+          ),
+        ),
+        trailing: isSelected
+            ? const Icon(
+                Icons.arrow_forward_ios,
+                size: 13,
+                color: AppColors.cyan,
+              )
+            : null,
+      ),
+    );
+  }
+
+  Widget _buildHeader({required bool isMobile}) {
+    return Container(
+      height: 76,
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(
+          bottom: BorderSide(color: AppColors.border),
+        ),
+      ),
+      child: Row(
+        children: [
+          if (isMobile) ...[
+            Builder(
+              builder: (context) {
+                return IconButton(
+                  onPressed: () {
+                    Scaffold.of(context).openDrawer();
+                  },
+                  icon: const Icon(
+                    Icons.menu,
+                    color: AppColors.textPrimary,
+                  ),
+                );
+              },
+            ),
+            const SizedBox(width: 8),
+          ],
+
+          Expanded(
+            child: Text(
+              _sectionTitle,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 19,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 8,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.cyan.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Row(
+              children: [
+                Icon(
+                  Icons.verified_user_outlined,
+                  color: AppColors.cyan,
+                  size: 16,
+                ),
+                SizedBox(width: 7),
+                Text(
+                  'Admin',
+                  style: TextStyle(
+                    color: AppColors.cyan,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(width: 12),
+
+          IconButton(
+            tooltip: 'Logout',
+            onPressed: _isLoggingOut ? null : _logout,
+            icon: const Icon(
+              Icons.logout,
+              color: AppColors.danger,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOverview() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Welcome to your Admin Dashboard!',
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Manage your portfolio content from one place.',
+          style: TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 14,
+          ),
+        ),
+        const SizedBox(height: 28),
+
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = constraints.maxWidth >= 850
+                ? 3
+                : constraints.maxWidth >= 500
+                    ? 2
+                    : 1;
+
+            final items = [
+              _OverviewItem(
+                title: 'Profile',
+                subtitle: 'Update personal information',
+                icon: Icons.person_outline,
+                onTap: () => _selectSection(
+                  DashboardSection.profile,
+                ),
+              ),
+              _OverviewItem(
+                title: 'Projects',
+                subtitle: 'Manage portfolio projects',
+                icon: Icons.work_outline,
+                onTap: () => _selectSection(
+                  DashboardSection.projects,
+                ),
+              ),
+              _OverviewItem(
+                title: 'Skills',
+                subtitle: 'Manage technical skills',
+                icon: Icons.code,
+                onTap: () => _selectSection(
+                  DashboardSection.skills,
+                ),
+              ),
+              _OverviewItem(
+                title: 'Education',
+                subtitle: 'Manage education details',
+                icon: Icons.school_outlined,
+                onTap: () => _selectSection(
+                  DashboardSection.education,
+                ),
+              ),
+              _OverviewItem(
+                title: 'Experience',
+                subtitle: 'Manage experience details',
+                icon: Icons.business_center_outlined,
+                onTap: () => _selectSection(
+                  DashboardSection.experience,
+                ),
+              ),
+              _OverviewItem(
+                title: 'Settings',
+                subtitle: 'Portfolio settings',
+                icon: Icons.settings_outlined,
+                onTap: () => _selectSection(
+                  DashboardSection.settings,
+                ),
+              ),
+            ];
+
+            return GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: items.length,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 16,
+                mainAxisExtent: 145,
+              ),
+              itemBuilder: (context, index) {
+                return items[index];
+              },
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSectionContent() {
+    switch (_selectedSection) {
+      case DashboardSection.overview:
+        return _buildOverview();
+
+      case DashboardSection.profile:
+        return const ProfileManagementScreen();
+
+      case DashboardSection.projects:
+        return const ProjectsManagementScreen();
+
+      case DashboardSection.skills:
+        return _buildPlaceholder(
+          'Skills Management',
+          'Manage your technical skills and skill levels.',
+          Icons.code,
+        );
+
+      case DashboardSection.education:
+        return _buildPlaceholder(
+          'Education Management',
+          'Manage your education details.',
+          Icons.school_outlined,
+        );
+
+      case DashboardSection.experience:
+        return _buildPlaceholder(
+          'Experience Management',
+          'Manage your professional experience.',
+          Icons.business_center_outlined,
+        );
+
+      case DashboardSection.settings:
+        return _buildPlaceholder(
+          'Settings',
+          'Manage your portfolio settings.',
+          Icons.settings_outlined,
+        );
+    }
+  }
+
+  Widget _buildPlaceholder(
+    String title,
+    String description,
+    IconData icon,
+  ) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(30),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          Icon(
+            icon,
+            size: 48,
+            color: AppColors.cyan,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            title,
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            description,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 14,
+            ),
+          ),
+          const SizedBox(height: 18),
+          const Text(
+            'Coming Soon',
+            style: TextStyle(
+              color: AppColors.cyan,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -133,42 +641,38 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
         return Scaffold(
           backgroundColor: AppColors.background,
+
           drawer: isMobile
               ? Drawer(
                   backgroundColor: AppColors.surface,
-                  child: _buildSidebar(),
-                )
-              : null,
-          appBar: isMobile
-              ? AppBar(
-                  backgroundColor: AppColors.surface,
-                  title: const Text(
-                    'Admin Dashboard',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 18,
-                    ),
-                  ),
-                  iconTheme: const IconThemeData(
-                    color: AppColors.textPrimary,
+                  child: SafeArea(
+                    child: _buildSidebar(),
                   ),
                 )
               : null,
+
           body: Row(
             children: [
-              if (!isMobile)
-                SizedBox(
-                  width: 260,
-                  child: _buildSidebar(),
-                ),
+              if (!isMobile) _buildSidebar(),
+
               Expanded(
                 child: Column(
                   children: [
-                    if (!isMobile) _buildTopBar(),
+                    _buildHeader(isMobile: isMobile),
+
                     Expanded(
                       child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(24),
-                        child: _buildContent(),
+                        padding: EdgeInsets.all(
+                          isMobile ? 16 : 28,
+                        ),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: 1200,
+                            ),
+                            child: _buildSectionContent(),
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -180,480 +684,83 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       },
     );
   }
-
-  Widget _buildSidebar() {
-    return SafeArea(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Row(
-              children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Text(
-                    'FA.',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 19,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Faraz Ahmad',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        'Admin Panel',
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const Divider(color: AppColors.border),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(20, 18, 20, 10),
-            child: Text(
-              'MAIN MENU',
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1.2,
-              ),
-            ),
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              children: [
-                _navItem(
-                  DashboardSection.overview,
-                  Icons.dashboard_outlined,
-                  'Overview',
-                ),
-                _navItem(
-                  DashboardSection.profile,
-                  Icons.person_outline,
-                  'Profile',
-                ),
-                _navItem(
-                  DashboardSection.projects,
-                  Icons.work_outline,
-                  'Projects',
-                ),
-                _navItem(
-                  DashboardSection.skills,
-                  Icons.code,
-                  'Skills',
-                ),
-                _navItem(
-                  DashboardSection.education,
-                  Icons.school_outlined,
-                  'Education',
-                ),
-                _navItem(
-                  DashboardSection.experience,
-                  Icons.business_center_outlined,
-                  'Experience',
-                ),
-                _navItem(
-                  DashboardSection.settings,
-                  Icons.settings_outlined,
-                  'Settings',
-                ),
-              ],
-            ),
-          ),
-          const Divider(color: AppColors.border),
-          ListTile(
-            leading: const Icon(
-              Icons.language,
-              color: AppColors.cyan,
-            ),
-            title: const Text(
-              'View Portfolio',
-              style: TextStyle(color: AppColors.textPrimary),
-            ),
-            onTap: () => context.go('/'),
-          ),
-          ListTile(
-            leading: const Icon(
-              Icons.logout,
-              color: AppColors.danger,
-            ),
-            title: const Text(
-              'Logout',
-              style: TextStyle(color: AppColors.danger),
-            ),
-            onTap: _logout,
-          ),
-          const SizedBox(height: 12),
-        ],
-      ),
-    );
-  }
-
-  Widget _navItem(
-    DashboardSection section,
-    IconData icon,
-    String title,
-  ) {
-    final isSelected = _selectedSection == section;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: ListTile(
-        selected: isSelected,
-        selectedTileColor: AppColors.primary.withValues(alpha: 0.18),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
-        leading: Icon(
-          icon,
-          color: isSelected
-              ? AppColors.cyan
-              : AppColors.textSecondary,
-        ),
-        title: Text(
-          title,
-          style: TextStyle(
-            color: isSelected
-                ? AppColors.cyan
-                : AppColors.textSecondary,
-            fontWeight:
-                isSelected ? FontWeight.bold : FontWeight.normal,
-          ),
-        ),
-        onTap: () {
-          setState(() => _selectedSection = section);
-          Navigator.of(context).maybePop();
-        },
-      ),
-    );
-  }
-
-  Widget _buildTopBar() {
-    return Container(
-      height: 75,
-      padding: const EdgeInsets.symmetric(horizontal: 28),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        border: Border(
-          bottom: BorderSide(color: AppColors.border),
-        ),
-      ),
-      child: Row(
-        children: [
-          Text(
-            _sectionTitle,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 21,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const Spacer(),
-          const Icon(
-            Icons.account_circle_outlined,
-            color: AppColors.cyan,
-            size: 28,
-          ),
-          const SizedBox(width: 10),
-          const Text(
-            'Administrator',
-            style: TextStyle(color: AppColors.textPrimary),
-          ),
-          const SizedBox(width: 18),
-          IconButton(
-            tooltip: 'Logout',
-            onPressed: _logout,
-            icon: const Icon(
-              Icons.logout,
-              color: AppColors.danger,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildContent() {
-    switch (_selectedSection) {
-      case DashboardSection.overview:
-        return _buildOverview();
-
-      case DashboardSection.profile:
-        return _placeholder(
-          'Profile Management',
-          'Manage your name, biography and profile image.',
-          Icons.person_outline,
-        );
-
-      case DashboardSection.projects:
-        return _placeholder(
-          'Projects Management',
-          'Add, edit, view and delete portfolio projects.',
-          Icons.work_outline,
-        );
-
-      case DashboardSection.skills:
-        return _placeholder(
-          'Skills Management',
-          'Manage your technical and professional skills.',
-          Icons.code,
-        );
-
-      case DashboardSection.education:
-        return _placeholder(
-          'Education Management',
-          'Manage your academic records.',
-          Icons.school_outlined,
-        );
-
-      case DashboardSection.experience:
-        return _placeholder(
-          'Experience Management',
-          'Manage your professional and project experience.',
-          Icons.business_center_outlined,
-        );
-
-      case DashboardSection.settings:
-        return _placeholder(
-          'Dashboard Settings',
-          'Manage your portfolio settings.',
-          Icons.settings_outlined,
-        );
-    }
-  }
-
-  Widget _buildOverview() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Welcome Back, Faraz!',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 26,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(height: 8),
-        const Text(
-          'Manage your portfolio content from one place.',
-          style: TextStyle(color: AppColors.textSecondary),
-        ),
-        const SizedBox(height: 28),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final crossAxisCount =
-                constraints.maxWidth > 850 ? 3 : 2;
-
-            return GridView.count(
-              crossAxisCount: crossAxisCount,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisSpacing: 16,
-              mainAxisSpacing: 16,
-              childAspectRatio: 1.8,
-              children: [
-                _statCard(
-                  'Projects',
-                  '4',
-                  Icons.work_outline,
-                ),
-                _statCard(
-                  'Skills',
-                  'Manage',
-                  Icons.code,
-                ),
-                _statCard(
-                  'Profile',
-                  'Active',
-                  Icons.person_outline,
-                ),
-              ],
-            );
-          },
-        ),
-        const SizedBox(height: 30),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(22),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Quick Information',
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 19,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              SizedBox(height: 18),
-              _InfoRow(
-                icon: Icons.verified_user_outlined,
-                text: 'Admin authentication is enabled.',
-              ),
-              SizedBox(height: 14),
-              _InfoRow(
-                icon: Icons.cloud_done_outlined,
-                text: 'Firebase backend is configured.',
-              ),
-              SizedBox(height: 14),
-              _InfoRow(
-                icon: Icons.image_outlined,
-                text: 'Cloudinary image upload is configured.',
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 24),
-        const Text(
-          'Select a section from the sidebar to manage your portfolio.',
-          style: TextStyle(color: AppColors.textSecondary),
-        ),
-      ],
-    );
-  }
-
-  Widget _statCard(String title, String value, IconData icon) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: AppColors.cyan, size: 27),
-          const SizedBox(height: 12),
-          Text(
-            value,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            title,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 13,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _placeholder(
-    String title,
-    String description,
-    IconData icon,
-  ) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(28),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: AppColors.cyan, size: 38),
-          const SizedBox(height: 18),
-          Text(
-            title,
-            style: const TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 23,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Text(
-            description,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 15,
-            ),
-          ),
-          const SizedBox(height: 20),
-          const Text(
-            'Content management will be added in the next steps.',
-            style: TextStyle(
-              color: AppColors.cyan,
-              fontSize: 13,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
-class _InfoRow extends StatelessWidget {
+class _OverviewItem extends StatelessWidget {
+  final String title;
+  final String subtitle;
   final IconData icon;
-  final String text;
+  final VoidCallback onTap;
 
-  const _InfoRow({
+  const _OverviewItem({
+    required this.title,
+    required this.subtitle,
     required this.icon,
-    required this.text,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, color: AppColors.cyan, size: 20),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-            ),
-          ),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.border),
         ),
-      ],
+        child: Row(
+          children: [
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                color: AppColors.cyan.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                icon,
+                color: AppColors.cyan,
+                size: 23,
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(
+              Icons.arrow_forward_ios,
+              color: AppColors.cyan,
+              size: 14,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

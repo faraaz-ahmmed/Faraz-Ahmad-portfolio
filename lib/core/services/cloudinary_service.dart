@@ -9,7 +9,8 @@ class CloudinaryService {
 
   static const String _cloudName = 'g0dx8fry';
 
-  static const String _uploadPreset = 'faraz_portfolio';
+  // Cloudinary Unsigned Upload Preset
+  static const String _uploadPreset = 'faraz_portfolio_images';
 
   static const int _maxFileSize = 5 * 1024 * 1024;
 
@@ -70,25 +71,29 @@ class CloudinaryService {
         streamedResponse,
       );
 
-      final responseData = jsonDecode(response.body);
+      final dynamic responseData = jsonDecode(response.body);
 
       if (response.statusCode == 200) {
-        final imageUrl = responseData['secure_url'];
+        final dynamic imageUrl = responseData['secure_url'];
 
         if (imageUrl == null || imageUrl is! String) {
-          throw Exception('Cloudinary did not return an image URL.');
+          throw Exception(
+            'Cloudinary did not return an image URL.',
+          );
         }
 
         return imageUrl;
       }
 
-      final errorMessage =
-          responseData['error']?['message'] ??
-          'Image upload failed.';
+      final String errorMessage =
+          responseData['error']?['message']?.toString() ??
+              'Image upload failed.';
 
       throw Exception(errorMessage);
     } catch (e) {
-      if (e is Exception) rethrow;
+      if (e is Exception) {
+        rethrow;
+      }
 
       throw Exception(
         'Unable to upload image. Please try again.',
