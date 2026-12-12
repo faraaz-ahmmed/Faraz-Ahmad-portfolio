@@ -29,16 +29,6 @@ class _AboutSectionState extends State<AboutSection> {
       'to innovative teams and develop applications '
       'that solve meaningful problems.';
 
-  static const List<String> skills = [
-    'Flutter',
-    'Dart',
-    'Firebase',
-    'REST APIs',
-    'UI/UX Design',
-    'Responsive Design',
-    'Cross-Platform Development',
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -71,34 +61,6 @@ class _AboutSectionState extends State<AboutSection> {
     }
   }
 
-  Widget _buildSkills() {
-    return Wrap(
-      spacing: 10,
-      runSpacing: 10,
-      children: skills.map((skill) {
-        return Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 9,
-          ),
-          decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Text(
-            skill,
-            style: const TextStyle(
-              color: AppColors.cyan,
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        );
-      }).toList(),
-    );
-  }
-
   Widget _buildAboutContent() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,7 +74,6 @@ class _AboutSectionState extends State<AboutSection> {
           ),
         ),
         const SizedBox(height: 20),
-
         Text(
           _about,
           style: const TextStyle(
@@ -121,9 +82,7 @@ class _AboutSectionState extends State<AboutSection> {
             color: AppColors.textSecondary,
           ),
         ),
-
         const SizedBox(height: 18),
-
         const Text(
           'I am actively seeking opportunities to grow '
           'as a professional Flutter Developer in the '
@@ -135,21 +94,6 @@ class _AboutSectionState extends State<AboutSection> {
             color: AppColors.textPrimary,
           ),
         ),
-
-        const SizedBox(height: 28),
-
-        const Text(
-          'Technologies & Skills',
-          style: TextStyle(
-            fontSize: 21,
-            fontWeight: FontWeight.bold,
-            color: AppColors.textPrimary,
-          ),
-        ),
-
-        const SizedBox(height: 16),
-
-        _buildSkills(),
       ],
     );
   }
@@ -176,9 +120,7 @@ class _AboutSectionState extends State<AboutSection> {
                   color: AppColors.textPrimary,
                 ),
               ),
-
               const SizedBox(height: 12),
-
               const Text(
                 'Get to know me and my development journey.',
                 textAlign: TextAlign.center,
@@ -187,9 +129,7 @@ class _AboutSectionState extends State<AboutSection> {
                   color: AppColors.textSecondary,
                 ),
               ),
-
               const SizedBox(height: 45),
-
               LayoutBuilder(
                 builder: (context, constraints) {
                   final isMobile = constraints.maxWidth < 700;
@@ -221,9 +161,7 @@ class _AboutSectionState extends State<AboutSection> {
                           ),
                         ),
                       ),
-
                       const SizedBox(width: 45),
-
                       Expanded(
                         flex: 6,
                         child: _buildAboutContent(),
