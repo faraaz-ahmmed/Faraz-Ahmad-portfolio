@@ -37,27 +37,21 @@ class _HomeScreenState extends State<HomeScreen> {
       case 'Home':
         targetKey = _homeKey;
         break;
-
       case 'About':
         targetKey = _aboutKey;
         break;
-
       case 'Skills':
         targetKey = _skillsKey;
         break;
-
       case 'Projects':
         targetKey = _projectsKey;
         break;
-
       case 'Education':
         targetKey = _educationKey;
         break;
-
       case 'Experience':
         targetKey = _experienceKey;
         break;
-
       case 'Contact':
         targetKey = _contactKey;
         break;
@@ -84,92 +78,104 @@ class _HomeScreenState extends State<HomeScreen> {
           builder: (context, constraints) {
             final isMobile = constraints.maxWidth < 600;
 
-            return SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Header Section
-                  HomeHeader(
+            return Column(
+              children: [
+                // Fixed Header
+                Material(
+                  color: AppColors.background,
+                  elevation: 4,
+                  child: HomeHeader(
                     isMobile: isMobile,
                     onNavigate: _scrollToSection,
                   ),
+                ),
 
-                  const SizedBox(height: 40),
+                // Scrollable Page Content
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    child: Column(
+                      crossAxisAlignment:
+                          CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: 40),
 
-                  // Hero Section
-                  KeyedSubtree(
-                    key: _homeKey,
-                    child: HeroSection(
-                      isMobile: isMobile,
-                      onContactMe: () {
-                        _scrollToSection('Contact');
-                      },
-                      onViewProjects: () {
-                        _scrollToSection('Projects');
-                      },
+                        // Home / Hero
+                        KeyedSubtree(
+                          key: _homeKey,
+                          child: HeroSection(
+                            isMobile: isMobile,
+                            onContactMe: () {
+                              _scrollToSection('Contact');
+                            },
+                            onViewProjects: () {
+                              _scrollToSection('Projects');
+                            },
+                          ),
+                        ),
+
+                        const SizedBox(height: 60),
+
+                        // About
+                        KeyedSubtree(
+                          key: _aboutKey,
+                          child: const AboutSection(),
+                        ),
+
+                        const SizedBox(height: 60),
+
+                        // Skills
+                        KeyedSubtree(
+                          key: _skillsKey,
+                          child: const SkillsSection(),
+                        ),
+
+                        const SizedBox(height: 60),
+
+                        // Projects
+                        KeyedSubtree(
+                          key: _projectsKey,
+                          child: const ProjectsSection(),
+                        ),
+
+                        const SizedBox(height: 60),
+
+                        // Education
+                        KeyedSubtree(
+                          key: _educationKey,
+                          child: const EducationSection(),
+                        ),
+
+                        const SizedBox(height: 60),
+
+                        // Experience
+                        KeyedSubtree(
+                          key: _experienceKey,
+                          child: const ExperienceSection(),
+                        ),
+
+                        const SizedBox(height: 60),
+
+                        // Contact
+                        KeyedSubtree(
+                          key: _contactKey,
+                          child: const ContactSection(),
+                        ),
+
+                        // Footer
+                        FooterSection(
+                          onBackToTop: () {
+                            _scrollToSection('Home');
+                          },
+                          onNavigate: _scrollToSection,
+                        ),
+
+                        const SizedBox(height: 30),
+                      ],
                     ),
                   ),
-
-                  const SizedBox(height: 60),
-
-                  // About Section
-                  KeyedSubtree(
-                    key: _aboutKey,
-                    child: const AboutSection(),
-                  ),
-
-                  const SizedBox(height: 60),
-
-                  // Skills Section
-                  KeyedSubtree(
-                    key: _skillsKey,
-                    child: const SkillsSection(),
-                  ),
-
-                  const SizedBox(height: 60),
-
-                  // Projects Section
-                  KeyedSubtree(
-                    key: _projectsKey,
-                    child: const ProjectsSection(),
-                  ),
-
-                  const SizedBox(height: 60),
-
-                  // Education Section
-                  KeyedSubtree(
-                    key: _educationKey,
-                    child: const EducationSection(),
-                  ),
-
-                  const SizedBox(height: 60),
-
-                  // Experience Section
-                  KeyedSubtree(
-                    key: _experienceKey,
-                    child: const ExperienceSection(),
-                  ),
-
-                  const SizedBox(height: 60),
-
-                  // Contact Section
-                  KeyedSubtree(
-                    key: _contactKey,
-                    child: const ContactSection(),
-                  ),
-
-                  // Footer Section
-                  FooterSection(
-                    onBackToTop: () {
-                      _scrollToSection('Home');
-                    },
-                    onNavigate: _scrollToSection,
-                  ),
-
-                  const SizedBox(height: 30),
-                ],
-              ),
+                ),
+              ],
             );
           },
         ),

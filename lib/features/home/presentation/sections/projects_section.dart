@@ -8,79 +8,40 @@ import '../widgets/project_card.dart';
 class ProjectsSection extends StatelessWidget {
   const ProjectsSection({super.key});
 
-  // Existing projects are kept until they are migrated to Firestore.
-  static const List<Map<String, dynamic>> _defaultProjects = [
-    {
-      'title': 'PSMS Management App',
-      'description':
-          'A student management system with attendance, courses, student records and administration.',
-      'image': 'assets/images/projects/psms_icon.png',
-      'githubUrl':
-          'https://github.com/faraaz-ahmmed/professional-student-management-system',
-      'technologies': ['Flutter', 'Firebase', 'Dart'],
-    },
-    {
-      'title': 'AgeCraft 3D',
-      'description':
-          'An age calculator application that calculates age in years, months and days.',
-      'image': 'assets/images/projects/age_craft.png',
-      'githubUrl':
-          'https://github.com/faraaz-ahmmed/age-craft-3d',
-      'technologies': ['Flutter', 'Dart', 'UI/UX'],
-    },
-    {
-      'title': 'BMI 3D App',
-      'description':
-          'A BMI calculator application with an interactive 3D-inspired interface.',
-      'image': 'assets/images/projects/bmi_3d.png',
-      'githubUrl':
-          'https://github.com/faraaz-ahmmed/bmi-3d',
-      'technologies': ['Flutter', 'Dart', 'Animation'],
-    },
-    {
-      'title': 'Notes 3D App',
-      'description':
-          'A personal notebook application to create, view, edit and delete notes.',
-      'image': 'assets/images/projects/notes_3d.png',
-      'githubUrl':
-          'https://github.com/faraaz-ahmmed/ToDo_App',
-      'technologies': ['Flutter', 'Firebase', 'Dart'],
-    },
-  ];
-
-  List<Map<String, dynamic>> _combineProjects(
-    List<Map<String, dynamic>> firestoreProjects,
+  List<String> _extractScreenshots(
+    Map<String, dynamic> project,
   ) {
-    final Map<String, Map<String, dynamic>> combined = {};
+    final rawScreenshots = project['screenshots'] ??
+        project['screenShots'] ??
+        project['projectScreenshots'];
 
-    for (final project in _defaultProjects) {
-      final title = (project['title'] ?? '').toString();
-      if (title.isNotEmpty) {
-        combined[title.toLowerCase()] = project;
-      }
+    if (rawScreenshots is! List) {
+      return [];
     }
 
-    for (final project in firestoreProjects) {
-      if (project['isActive'] == false) continue;
+    return rawScreenshots
+        .map((item) {
+          if (item is String) {
+            return item.trim();
+          }
 
-      final title = (project['title'] ?? '').toString().trim();
-      if (title.isEmpty) continue;
+          if (item is Map) {
+            return (item['imageUrl'] ??
+                    item['url'] ??
+                    item['secure_url'] ??
+                    '')
+                .toString()
+                .trim();
+          }
 
-      final imageUrl =
-          (project['imageUrl'] ?? project['image'] ?? '').toString();
-
-      combined[title.toLowerCase()] = {
-        ...project,
-        'title': title,
-        'image': imageUrl,
-      };
-    }
-
-    return combined.values.toList();
+          return '';
+        })
+        .where((url) => url.isNotEmpty)
+        .toSet()
+        .toList();
   }
 
   Widget _buildProjectsGrid(
-    BuildContext context,
     List<Map<String, dynamic>> projects,
   ) {
     return LayoutBuilder(
@@ -107,21 +68,28 @@ class ProjectsSection extends StatelessWidget {
           itemBuilder: (context, index) {
             final project = projects[index];
 
-            final technologies = project['technologies'] is List
-                ? List<String>.from(
-                    (project['technologies'] as List).map(
-                      (item) => item.toString(),
-                    ),
-                  )
-                : <String>[];
+            final technologies =
+                project['technologies'] is List
+                    ? List<String>.from(
+                        (project['technologies'] as List).map(
+                          (item) => item.toString(),
+                        ),
+                      )
+                    : <String>[];
 
             return ProjectCard(
               title: (project['title'] ?? '').toString(),
               description:
                   (project['description'] ?? '').toString(),
-              image: (project['image'] ?? '').toString(),
-              githubUrl: (project['githubUrl'] ?? '').toString(),
+              image: (
+                project['imageUrl'] ??
+                project['image'] ??
+                ''
+              ).toString(),
+              githubUrl:
+                  (project['githubUrl'] ?? '').toString(),
               technologies: technologies,
+              screenshots: _extractScreenshots(project),
             );
           },
         );
@@ -166,6 +134,10 @@ class ProjectsSection extends StatelessWidget {
             ),
             builder: (context, snapshot) {
               if (snapshot.hasError) {
+                debugPrint(
+                  'PUBLIC PROJECTS ERROR: ${snapshot.error}',
+                );
+
                 return const Text(
                   'Unable to load projects. Please try again later.',
                   textAlign: TextAlign.center,
@@ -186,21 +158,31 @@ class ProjectsSection extends StatelessWidget {
                 );
               }
 
-              final firestoreProjects =
-                  snapshot.data ?? <Map<String, dynamic>>[];
-
-              final projects = _combineProjects(firestoreProjects);
+              final projects = (snapshot.data ?? [])
+                  .where(
+                    (project) =>
+                        project['isActive'] != false &&
+                        (project['title'] ?? '')
+                            .toString()
+                            .trim()
+                            .isNotEmpty,
+                  )
+                  .toList();
 
               if (projects.isEmpty) {
-                return const Text(
-                  'No projects available yet.',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
+                return const Padding(
+                  padding: EdgeInsets.all(25),
+                  child: Text(
+                    'No projects available yet.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                 );
               }
 
-              return _buildProjectsGrid(context, projects);
+              return _buildProjectsGrid(projects);
             },
           ),
         ],
