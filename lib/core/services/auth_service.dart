@@ -8,8 +8,11 @@ class AuthService {
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  static const String _adminUid =
-      '4hcOjy6lluhUeft5tkupV08uLvB2';
+  // Authorized Admin UIDs
+  static const Set<String> _adminUids = {
+    'yc3zltKpsRX8pJFMDu4TP7k4WLo1',
+    '4hcOjy6lluhUeft5tkupV08uLvB2',
+  };
 
   // Current authenticated user
   User? get currentUser => _auth.currentUser;
@@ -20,7 +23,8 @@ class AuthService {
 
   // Check admin authorization
   bool get isAdmin =>
-      currentUser?.uid == _adminUid;
+      currentUser != null &&
+      _adminUids.contains(currentUser!.uid);
 
   // Admin Login
   Future<UserCredential> login({
@@ -33,7 +37,7 @@ class AuthService {
       password: password,
     );
 
-    if (credential.user?.uid != _adminUid) {
+    if (!_adminUids.contains(credential.user?.uid)) {
       await _auth.signOut();
 
       throw FirebaseAuthException(
@@ -58,6 +62,9 @@ class AuthService {
 
     await user.reload();
 
-    return _auth.currentUser?.uid == _adminUid;
+    final refreshedUser = _auth.currentUser;
+
+    return refreshedUser != null &&
+        _adminUids.contains(refreshedUser.uid);
   }
 }

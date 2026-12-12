@@ -4,8 +4,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/auth_service.dart';
+
 import 'profile_management_screen.dart';
 import 'projects_management_screen.dart';
+import 'skills_management_screen.dart';
 
 enum DashboardSection {
   overview,
@@ -26,7 +28,8 @@ class AdminDashboardScreen extends StatefulWidget {
 }
 
 class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
-  DashboardSection _selectedSection = DashboardSection.overview;
+  DashboardSection _selectedSection =
+      DashboardSection.overview;
 
   bool _isVerifying = true;
   bool _isLoggingOut = false;
@@ -39,7 +42,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   Future<void> _verifyAdmin() async {
     try {
-      final isAdmin = await AuthService.instance.verifyAdmin();
+      final isAdmin =
+          await AuthService.instance.verifyAdmin();
 
       if (!mounted) return;
 
@@ -65,15 +69,20 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           backgroundColor: AppColors.surface,
           title: const Text(
             'Logout',
-            style: TextStyle(color: AppColors.textPrimary),
+            style: TextStyle(
+              color: AppColors.textPrimary,
+            ),
           ),
           content: const Text(
             'Are you sure you want to logout?',
-            style: TextStyle(color: AppColors.textSecondary),
+            style: TextStyle(
+              color: AppColors.textSecondary,
+            ),
           ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
+              onPressed: () =>
+                  Navigator.pop(dialogContext, false),
               child: const Text('Cancel'),
             ),
             ElevatedButton(
@@ -81,7 +90,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 backgroundColor: AppColors.danger,
                 foregroundColor: Colors.white,
               ),
-              onPressed: () => Navigator.pop(dialogContext, true),
+              onPressed: () =>
+                  Navigator.pop(dialogContext, true),
               child: const Text('Logout'),
             ),
           ],
@@ -191,19 +201,24 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       child: Column(
         children: [
           const SizedBox(height: 28),
-
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 22),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 22,
+            ),
             child: Row(
               children: [
                 Container(
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: AppColors.cyan.withValues(alpha: 0.12),
+                    color: AppColors.cyan.withValues(
+                      alpha: 0.12,
+                    ),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppColors.cyan.withValues(alpha: 0.4),
+                      color: AppColors.cyan.withValues(
+                        alpha: 0.4,
+                      ),
                     ),
                   ),
                   alignment: Alignment.center,
@@ -219,7 +234,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 const SizedBox(width: 12),
                 const Expanded(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment:
+                        CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Faraz Ahmad',
@@ -243,9 +259,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               ],
             ),
           ),
-
           const SizedBox(height: 35),
-
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 22),
             child: Align(
@@ -261,23 +275,21 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               ),
             ),
           ),
-
           const SizedBox(height: 12),
-
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              children: DashboardSection.values.map((section) {
-                return _buildMenuItem(section);
-              }).toList(),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 12,
+              ),
+              children: DashboardSection.values.map(
+                (section) => _buildMenuItem(section),
+              ).toList(),
             ),
           ),
-
           const Divider(
             color: AppColors.border,
             height: 1,
           ),
-
           Padding(
             padding: const EdgeInsets.all(14),
             child: ListTile(
@@ -311,7 +323,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       child: ListTile(
         onTap: () => _selectSection(section),
         selected: isSelected,
-        selectedTileColor: AppColors.cyan.withValues(alpha: 0.12),
+        selectedTileColor:
+            AppColors.cyan.withValues(alpha: 0.12),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
         ),
@@ -329,8 +342,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 ? AppColors.cyan
                 : AppColors.textSecondary,
             fontSize: 14,
-            fontWeight:
-                isSelected ? FontWeight.w600 : FontWeight.normal,
+            fontWeight: isSelected
+                ? FontWeight.w600
+                : FontWeight.normal,
           ),
         ),
         trailing: isSelected
@@ -372,7 +386,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             ),
             const SizedBox(width: 8),
           ],
-
           Expanded(
             child: Text(
               _sectionTitle,
@@ -384,7 +397,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               ),
             ),
           ),
-
           Container(
             padding: const EdgeInsets.symmetric(
               horizontal: 12,
@@ -413,9 +425,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               ],
             ),
           ),
-
           const SizedBox(width: 12),
-
           IconButton(
             tooltip: 'Logout',
             onPressed: _isLoggingOut ? null : _logout,
@@ -450,7 +460,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           ),
         ),
         const SizedBox(height: 28),
-
         LayoutBuilder(
           builder: (context, constraints) {
             final columns = constraints.maxWidth >= 850
@@ -512,17 +521,17 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
             return GridView.builder(
               shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
+              physics:
+                  const NeverScrollableScrollPhysics(),
               itemCount: items.length,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              gridDelegate:
+                  SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: columns,
                 crossAxisSpacing: 16,
                 mainAxisSpacing: 16,
                 mainAxisExtent: 145,
               ),
-              itemBuilder: (context, index) {
-                return items[index];
-              },
+              itemBuilder: (context, index) => items[index],
             );
           },
         ),
@@ -542,11 +551,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         return const ProjectsManagementScreen();
 
       case DashboardSection.skills:
-        return _buildPlaceholder(
-          'Skills Management',
-          'Manage your technical skills and skill levels.',
-          Icons.code,
-        );
+        return const SkillsManagementScreen();
 
       case DashboardSection.education:
         return _buildPlaceholder(
@@ -641,7 +646,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
         return Scaffold(
           backgroundColor: AppColors.background,
-
           drawer: isMobile
               ? Drawer(
                   backgroundColor: AppColors.surface,
@@ -650,16 +654,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   ),
                 )
               : null,
-
           body: Row(
             children: [
               if (!isMobile) _buildSidebar(),
-
               Expanded(
                 child: Column(
                   children: [
                     _buildHeader(isMobile: isMobile),
-
                     Expanded(
                       child: SingleChildScrollView(
                         padding: EdgeInsets.all(
@@ -730,7 +731,8 @@ class _OverviewItem extends StatelessWidget {
             Expanded(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment:
+                    CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
