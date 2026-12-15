@@ -1,10 +1,17 @@
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/app_colors.dart';
 
 class EducationSection extends StatelessWidget {
   const EducationSection({super.key});
+
+  static const List<List<Color>> _cardColors = [
+    [Color(0xFF123B70), Color(0xFF10264A)],
+    [Color(0xFF174B55), Color(0xFF102F42)],
+    [Color(0xFF44336D), Color(0xFF202044)],
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +34,7 @@ class EducationSection extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(
+          const Text(
             'My academic journey and qualifications',
             style: TextStyle(
               color: AppColors.textSecondary,
@@ -35,50 +42,116 @@ class EducationSection extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 30),
+          StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+            stream: FirebaseFirestore.instance
+                .collection('education')
+                .where('isActive', isEqualTo: true)
+                .snapshots(),
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return _message(
+                  'Unable to load education details.',
+                );
+              }
 
-          _EducationCard(
-            icon: Icons.school_rounded,
-            title: 'Bachelor of Science',
-            subtitle: 'Computer Science',
-            institute: 'University of Agriculture, Peshawar',
-            duration: 'December 2023 – December 2027',
-            status: '7th Semester',
-            colors: [
-              const Color(0xFF123B70),
-              const Color(0xFF10264A),
-            ],
-          ),
+              if (snapshot.connectionState ==
+                  ConnectionState.waiting) {
+                return const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(30),
+                    child: CircularProgressIndicator(
+                      color: AppColors.cyan,
+                    ),
+                  ),
+                );
+              }
 
-          const SizedBox(height: 20),
+              final educationList = snapshot.data?.docs ?? [];
 
-          _EducationCard(
-            icon: Icons.menu_book_rounded,
-            title: 'Intermediate (FA)',
-            subtitle: 'Pre-Engineering',
-            institute: 'Oxford Group of Colleges, Kohat',
-            duration: '2021 – 2023',
-            status: 'Completed',
-            colors: [
-              const Color(0xFF174B55),
-              const Color(0xFF102F42),
-            ],
-          ),
+              if (educationList.isEmpty) {
+                return _message(
+                  'Education details will be available soon.',
+                );
+              }
 
-          const SizedBox(height: 20),
+              return Column(
+                children: List.generate(
+                  educationList.length,
+                  (index) {
+                    final data = educationList[index].data();
 
-          _EducationCard(
-            icon: Icons.cast_for_education_rounded,
-            title: 'Matriculation',
-            subtitle: 'Secondary School Education',
-            institute: 'Government High School  Babri Banda, Kohat',
-            duration: '2019 – 2021',
-            status: 'Completed',
-            colors: [
-              const Color(0xFF44336D),
-              const Color(0xFF202044),
-            ],
+                    final startYear =
+                        data['startDate']?.toString().trim() ?? '';
+
+                    final endYear =
+                        data['endDate']?.toString().trim() ?? '';
+
+                    final duration =
+                        '$startYear – ${endYear.isEmpty ? 'Present' : endYear}';
+
+                    return Padding(
+                      padding: EdgeInsets.only(
+                        bottom: index == educationList.length - 1
+                            ? 0
+                            : 20,
+                      ),
+                      child: _EducationCard(
+                        icon: _getEducationIcon(
+                          data['degree']?.toString() ?? '',
+                        ),
+                        title:
+                            data['degree']?.toString() ?? '',
+                        subtitle:
+                            data['field']?.toString() ?? '',
+                        institute:
+                            data['institute']?.toString() ?? '',
+                        duration: duration,
+                        status:
+                            data['status']?.toString() ?? '',
+                        colors: _cardColors[
+                            index % _cardColors.length],
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
           ),
         ],
+      ),
+    );
+  }
+
+  static IconData _getEducationIcon(String degree) {
+    final value = degree.toLowerCase();
+
+    if (value.contains('diploma')) {
+      return Icons.menu_book_rounded;
+    }
+
+    if (value.contains('matric')) {
+      return Icons.cast_for_education_rounded;
+    }
+
+    return Icons.school_rounded;
+  }
+
+  Widget _message(String message) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Text(
+        message,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          color: AppColors.textSecondary,
+          fontSize: 14,
+        ),
       ),
     );
   }
@@ -171,9 +244,7 @@ class _EducationCard extends StatelessWidget {
               ),
             ],
           ),
-
           const SizedBox(height: 22),
-
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -195,9 +266,7 @@ class _EducationCard extends StatelessWidget {
               ),
             ],
           ),
-
           const SizedBox(height: 14),
-
           Row(
             children: [
               const Icon(
@@ -217,9 +286,7 @@ class _EducationCard extends StatelessWidget {
               ),
             ],
           ),
-
           const SizedBox(height: 18),
-
           Align(
             alignment: Alignment.centerLeft,
             child: Container(

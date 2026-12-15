@@ -8,6 +8,8 @@ import '../../../../core/services/auth_service.dart';
 import 'profile_management_screen.dart';
 import 'projects_management_screen.dart';
 import 'skills_management_screen.dart';
+import 'education_management_screen.dart';
+import 'settings_management_screen.dart';
 
 enum DashboardSection {
   overview,
@@ -27,7 +29,8 @@ class AdminDashboardScreen extends StatefulWidget {
       _AdminDashboardScreenState();
 }
 
-class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
+class _AdminDashboardScreenState
+    extends State<AdminDashboardScreen> {
   DashboardSection _selectedSection =
       DashboardSection.overview;
 
@@ -142,7 +145,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       case DashboardSection.experience:
         return 'Experience Management';
       case DashboardSection.settings:
-        return 'Settings';
+        return 'Settings Management';
     }
   }
 
@@ -511,7 +514,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               ),
               _OverviewItem(
                 title: 'Settings',
-                subtitle: 'Portfolio settings',
+                subtitle: 'Manage portfolio settings',
                 icon: Icons.settings_outlined,
                 onTap: () => _selectSection(
                   DashboardSection.settings,
@@ -554,11 +557,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         return const SkillsManagementScreen();
 
       case DashboardSection.education:
-        return _buildPlaceholder(
-          'Education Management',
-          'Manage your education details.',
-          Icons.school_outlined,
-        );
+        return const EducationManagementScreen();
 
       case DashboardSection.experience:
         return _buildPlaceholder(
@@ -568,11 +567,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         );
 
       case DashboardSection.settings:
-        return _buildPlaceholder(
-          'Settings',
-          'Manage your portfolio settings.',
-          Icons.settings_outlined,
-        );
+        return const SettingsManagementScreen();
     }
   }
 

@@ -37,9 +37,10 @@ class EducationManagementScreen extends StatelessWidget {
       text: education?['endDate']?.toString() ?? '',
     );
 
-    String selectedStatus = _statuses.contains(education?['status'])
-        ? education!['status'].toString()
-        : _statuses.first;
+    String selectedStatus =
+        _statuses.contains(education?['status'])
+            ? education!['status'].toString()
+            : _statuses.first;
 
     bool isActive = education?['isActive'] as bool? ?? true;
     bool isSaving = false;
@@ -49,6 +50,8 @@ class EducationManagementScreen extends StatelessWidget {
       builder: (dialogContext) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
+            final isCompleted = selectedStatus == 'Completed';
+
             return AlertDialog(
               backgroundColor: AppColors.surface,
               title: Text(
@@ -118,7 +121,11 @@ class EducationManagementScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 16),
 
-                        _fieldLabel('End Year'),
+                        _fieldLabel(
+                          isCompleted
+                              ? 'End Year (Required)'
+                              : 'End Year (Optional)',
+                        ),
                         TextFormField(
                           controller: endDateController,
                           keyboardType: TextInputType.number,
@@ -126,24 +133,16 @@ class EducationManagementScreen extends StatelessWidget {
                             color: AppColors.textPrimary,
                           ),
                           decoration: _inputDecoration(
-                            'e.g. 2027 or Present',
+                            isCompleted
+                                ? 'e.g. 2025'
+                                : 'Leave empty if still studying',
                           ),
                           validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return 'Please enter end year';
-                            }
-
-                            final end = value.trim().toLowerCase();
-                            if (end == 'present') return null;
-
-                            final year = int.tryParse(end);
-                            if (year == null ||
-                                year < 1900 ||
-                                year > 2100) {
-                              return 'Enter a valid year or Present';
-                            }
-
-                            return null;
+                            return _endYearValidator(
+                              value,
+                              selectedStatus,
+                              startDateController.text,
+                            );
                           },
                         ),
                         const SizedBox(height: 16),
@@ -163,11 +162,15 @@ class EducationManagementScreen extends StatelessWidget {
                             );
                           }).toList(),
                           onChanged: (value) {
-                            if (value != null) {
-                              setDialogState(() {
-                                selectedStatus = value;
-                              });
-                            }
+                            if (value == null) return;
+
+                            setDialogState(() {
+                              selectedStatus = value;
+
+                              if (value == 'Currently Studying') {
+                                endDateController.clear();
+                              }
+                            });
                           },
                         ),
                         const SizedBox(height: 12),
@@ -264,7 +267,8 @@ class EducationManagementScreen extends StatelessWidget {
 
                             if (!dialogContext.mounted) return;
 
-                            ScaffoldMessenger.of(dialogContext).showSnackBar(
+                            ScaffoldMessenger.of(dialogContext)
+                                .showSnackBar(
                               SnackBar(
                                 content: Text('Error: $e'),
                                 backgroundColor: AppColors.danger,
@@ -313,6 +317,36 @@ class EducationManagementScreen extends StatelessWidget {
 
     if (year == null || year < 1900 || year > 2100) {
       return 'Enter a valid year';
+    }
+
+    return null;
+  }
+
+  String? _endYearValidator(
+    String? value,
+    String status,
+    String startYearValue,
+  ) {
+    final endValue = value?.trim() ?? '';
+
+    if (status == 'Completed' && endValue.isEmpty) {
+      return 'End year is required for completed education';
+    }
+
+    if (endValue.isEmpty) {
+      return null;
+    }
+
+    final endYear = int.tryParse(endValue);
+
+    if (endYear == null || endYear < 1900 || endYear > 2100) {
+      return 'Enter a valid end year';
+    }
+
+    final startYear = int.tryParse(startYearValue.trim());
+
+    if (startYear != null && endYear < startYear) {
+      return 'End year cannot be before start year';
     }
 
     return null;
@@ -429,7 +463,8 @@ class EducationManagementScreen extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? AppColors.danger : AppColors.cyan,
+        backgroundColor:
+            isError ? AppColors.danger : AppColors.cyan,
       ),
     );
   }
@@ -480,7 +515,9 @@ class EducationManagementScreen extends StatelessWidget {
       child: Text(
         message,
         textAlign: TextAlign.center,
-        style: const TextStyle(color: AppColors.textSecondary),
+        style: const TextStyle(
+          color: AppColors.textSecondary,
+        ),
       ),
     );
   }
@@ -543,7 +580,8 @@ class EducationManagementScreen extends StatelessWidget {
               );
             }
 
-            if (snapshot.connectionState == ConnectionState.waiting) {
+            if (snapshot.connectionState ==
+                ConnectionState.waiting) {
               return const Center(
                 child: Padding(
                   padding: EdgeInsets.all(40),
@@ -588,7 +626,8 @@ class EducationManagementScreen extends StatelessWidget {
 
                       return GridView.builder(
                         shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
+                        physics:
+                            const NeverScrollableScrollPhysics(),
                         itemCount: educationList.length,
                         gridDelegate:
                             SliverGridDelegateWithFixedCrossAxisCount(
@@ -602,15 +641,21 @@ class EducationManagementScreen extends StatelessWidget {
                           final isActive =
                               item['isActive'] as bool? ?? true;
 
+                          final endYear =
+                              item['endDate']?.toString().trim() ?? '';
+
                           return Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
                               color: AppColors.surface,
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: AppColors.border),
+                              border: Border.all(
+                                color: AppColors.border,
+                              ),
                             ),
                             child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                              crossAxisAlignment:
+                                  CrossAxisAlignment.start,
                               children: [
                                 Row(
                                   children: [
@@ -629,7 +674,10 @@ class EducationManagementScreen extends StatelessWidget {
                                             education: item,
                                           );
                                         } else if (value == 'delete') {
-                                          _deleteEducation(context, item);
+                                          _deleteEducation(
+                                            context,
+                                            item,
+                                          );
                                         }
                                       },
                                       itemBuilder: (context) => const [
@@ -647,7 +695,8 @@ class EducationManagementScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  item['degree']?.toString() ?? 'Untitled',
+                                  item['degree']?.toString() ??
+                                      'Untitled',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
@@ -679,7 +728,7 @@ class EducationManagementScreen extends StatelessWidget {
                                 ),
                                 const Spacer(),
                                 Text(
-                                  '${item['startDate'] ?? ''} - ${item['endDate'] ?? ''}',
+                                  '${item['startDate'] ?? ''} - ${endYear.isEmpty ? 'Present' : endYear}',
                                   style: const TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 12,
@@ -705,7 +754,10 @@ class EducationManagementScreen extends StatelessWidget {
                                       value: isActive,
                                       activeThumbColor: AppColors.cyan,
                                       onChanged: (_) {
-                                        _toggleEducation(context, item);
+                                        _toggleEducation(
+                                          context,
+                                          item,
+                                        );
                                       },
                                     ),
                                   ],
